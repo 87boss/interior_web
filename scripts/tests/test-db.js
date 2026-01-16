@@ -1,7 +1,9 @@
 
+require('dotenv').config();
 const { Client } = require('pg');
 
-const connectionString = 'postgresql://postgres:Web-841206@db.mpacravwrbbsemluzlwf.supabase.co:5432/postgres?connect_timeout=10';
+// Use DIRECT_URL for direct connection test, or DATABASE_URL if you want to test pooler
+const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
 
 const client = new Client({
   connectionString,

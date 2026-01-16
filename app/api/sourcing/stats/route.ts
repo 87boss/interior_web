@@ -44,7 +44,8 @@ export async function GET(req: NextRequest) {
             total: totalCount
         };
 
-        groupedCounts.forEach(group => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        groupedCounts.forEach((group: any) => {
             if (group.status) {
                 stats[group.status] = group._count.status;
             }

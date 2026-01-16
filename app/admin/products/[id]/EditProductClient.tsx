@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { X, ExternalLink, Plus, Trash2, Camera, Wand2 } from 'lucide-react';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 
 import { compressImage } from '@/lib/image-utils';
 
@@ -252,12 +251,22 @@ export default function EditProductClient({ productId }: { productId: string }) 
       for (const file of files) {
         try {
           const filename = `products/${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-          const storageRef = ref(storage, filename);
-          const snapshot = await uploadBytes(storageRef, file);
-          const url = await getDownloadURL(snapshot.ref);
-          uploadedUrls.push(url);
+          const { data, error } = await supabase.storage
+            .from('products')
+            .upload(filename, file);
+
+          if (error) {
+            console.error('Upload error:', error);
+            throw new Error(`Upload failed: ${error.message}`);
+          }
+          
+          const { data: { publicUrl } } = supabase.storage
+            .from('products')
+            .getPublicUrl(filename);
+            
+          uploadedUrls.push(publicUrl);
         } catch (uploadError: any) {
-          console.error('Firebase upload error:', uploadError);
+          console.error('Supabase upload error:', uploadError);
         }
       }
 

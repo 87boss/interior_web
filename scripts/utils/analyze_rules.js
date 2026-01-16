@@ -2,7 +2,7 @@
 const XLSX = require('xlsx');
 const fs = require('fs');
 
-const FILE_PATH = 'excel1/shoppy03.xlsx';
+const FILE_PATH = 'excel1/template.xlsx';
 
 function analyzeExcel() {
     if (!fs.existsSync(FILE_PATH)) {

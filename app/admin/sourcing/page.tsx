@@ -20,7 +20,7 @@ interface SourcingItem {
 
 
 import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
-import { useDebounce } from '@/hooks/useDebounce'; // We assume this exists or I'll implement a simple one inside or file
+// import { useDebounce } from '@/hooks/useDebounce'; 
 
 // ... (interface SourcingItem kept same)
 
@@ -34,7 +34,7 @@ function SourcingContent() {
 
     // Search State
     const [searchQuery, setSearchQuery] = useState('');
-    const [debouncedSearch] = useState(searchQuery); // Placeholder if no hook, let's implement debounce manually or verify hook
+    // const [debouncedSearch] = useState(searchQuery); 
     // Actually simplicity: Pass searchQuery directly but with a debounce effect on the params object
 
     // Defer the search param update to avoid too many API calls

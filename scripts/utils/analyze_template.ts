@@ -3,7 +3,7 @@ import * as XLSX from 'xlsx';
 import path from 'path';
 import fs from 'fs';
 
-const filePath = path.join(process.cwd(), 'excel1', 'shoppy03.xlsx');
+const filePath = path.join(process.cwd(), 'excel1', 'template.xlsx');
 const workbook = XLSX.readFile(filePath);
 const sheetName = '上傳模板';
 const sheet = workbook.Sheets[sheetName];

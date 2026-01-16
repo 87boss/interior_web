@@ -14,7 +14,12 @@ const initialState = {
     success: false,
 };
 
-interface ExtendedUser extends User {
+interface ExtendedUser {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+    emailVerified?: Date | null;
     givenName?: string | null;
     familyName?: string | null;
     phoneNumber?: string | null;

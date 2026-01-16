@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import prisma from '@/lib/prisma';
 
 export async function GET(request: Request) {
     try {
@@ -39,8 +39,10 @@ export async function GET(request: Request) {
         // Calculate summary
         const summary = {
             totalTransactions: transactions.length,
-            totalAmount: transactions.reduce((sum, t) => sum + t.totalAmount, 0),
-            byPaymentMethod: transactions.reduce((acc, t) => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            totalAmount: transactions.reduce((sum: number, t: any) => sum + t.totalAmount, 0),
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            byPaymentMethod: transactions.reduce((acc: Record<string, number>, t: any) => {
                 const method = t.paymentMethod || 'UNKNOWN';
                 acc[method] = (acc[method] || 0) + t.totalAmount;
                 return acc;

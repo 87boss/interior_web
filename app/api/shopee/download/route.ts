@@ -13,13 +13,13 @@ export async function GET() {
         });
 
         // 2. Load Template
-        const filePath = path.join(process.cwd(), 'excel1', 'shoppy03.xlsx');
+        const filePath = path.join(process.cwd(), 'excel1', 'template.xlsx');
         if (!fs.existsSync(filePath)) {
             return NextResponse.json({ error: 'Template file not found' }, { status: 500 });
         }
 
         // Copy to temp to avoid file locking issues if open in Excel
-        const tempPath = path.join(require('os').tmpdir(), `shoppy_temp_${Date.now()}.xlsx`);
+        const tempPath = path.join(require('os').tmpdir(), `template_temp_${Date.now()}.xlsx`);
         fs.copyFileSync(filePath, tempPath);
         
         const workbook = XLSX.readFile(tempPath);

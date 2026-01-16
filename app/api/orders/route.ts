@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     // Log the payload for debugging
     console.log('Order Payload:', JSON.stringify(body, null, 2));
 
-    const order = await prisma.$transaction(async (tx) => {
+    const order = await prisma.$transaction(async (tx: any) => {
       // 1. Create Order
       const newOrder = await tx.order.create({
         data: {

@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
             size: "1024x1024",
         });
 
-        const generatedImageUrls = response.data.map(img => img.url);
+        const generatedImageUrls = response.data?.map(img => img.url).filter(url => url !== undefined) as string[] || [];
 
         return NextResponse.json({
             images: generatedImageUrls,

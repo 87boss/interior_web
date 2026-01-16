@@ -1,7 +1,7 @@
 const XLSX = require('xlsx');
 const path = require('path');
 
-const filePath = path.join(__dirname, 'excel1', 'shoppy03.xlsx');
+const filePath = path.join(__dirname, 'excel1', 'template.xlsx');
 const workbook = XLSX.readFile(filePath);
 workbook.SheetNames.forEach(name => {
     console.log(`Checking sheet: ${name}`);

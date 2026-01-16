@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { X, ExternalLink, Plus, Trash2, Camera, Wand2 } from 'lucide-react';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 import { compressImage } from '@/lib/image-utils';
 
 interface ProductOption {
@@ -273,10 +272,18 @@ export default function EditSourcingClient({ id }: { id: string }) {
             for (const file of files) {
                 try {
                     const filename = `sourcing/${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-                    const storageRef = ref(storage, filename);
-                    const snapshot = await uploadBytes(storageRef, file);
-                    const url = await getDownloadURL(snapshot.ref);
-                    uploadedUrls.push(url);
+                    
+                    const { data, error } = await supabase.storage
+                        .from('sourcing')
+                        .upload(filename, file);
+
+                    if (error) throw error;
+
+                    const { data: { publicUrl } } = supabase.storage
+                        .from('sourcing')
+                        .getPublicUrl(filename);
+                    
+                    uploadedUrls.push(publicUrl);
                 } catch (uploadError: any) {
                     console.error("Upload failed", uploadError);
                 }

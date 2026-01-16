@@ -4,8 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { X, ExternalLink, Plus, Trash2, Camera, Wand2 } from 'lucide-react';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 
 import { compressImage } from '@/lib/image-utils';
 
@@ -23,12 +22,9 @@ export default function NewProductPage() {
     description: '',
     price: '',
     stock: '0',
-    category: '', // Will default to first available or empty
+    category: '',
     vendorUrl: '',
     vendorName: '',
-    note: '', // Added to match Sourcing UI if useful, though Product model doesn't explicitly have 'note' in the schema I saw earlier? 
-    // Wait, looking at schema: Product has vendorName, vendorUrl, costPrice, storePrice, competitorPrice, barcode. NO 'note'.
-    // I will omit 'note' field for Product or put it in description if needed. I'll omit it for now to stay strict to schema.
     costPrice: '',
     storePrice: '',
     competitorPrice: '',
@@ -193,11 +189,21 @@ export default function NewProductPage() {
     try {
       const uploadedUrls: string[] = [];
       for (const file of files) {
-        const filename = `products/${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-        const storageRef = ref(storage, filename);
-        const snapshot = await uploadBytes(storageRef, file);
-        const url = await getDownloadURL(snapshot.ref);
-        uploadedUrls.push(url);
+        const filename = `product_${Date.now()}_${Math.random().toString(36).substring(7)}.${file.name.split('.').pop()}`;
+        const { data, error } = await supabase.storage
+          .from('products')
+          .upload(filename, file);
+
+        if (error) {
+          console.error('Upload error:', error);
+          throw new Error(`Upload failed: ${error.message}`);
+        }
+        
+        const { data: { publicUrl } } = supabase.storage
+          .from('products')
+          .getPublicUrl(filename);
+          
+        uploadedUrls.push(publicUrl);
       }
 
       const payload = {

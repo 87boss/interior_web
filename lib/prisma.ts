@@ -6,12 +6,16 @@ const prismaClientSingleton = () => {
   })
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PrismaClientSingleton = ReturnType<typeof prismaClientSingleton>
+
 declare global {
-  var prisma: undefined | ReturnType<typeof prismaClientSingleton>
+  // eslint-disable-next-line no-var
+  var prismaGlobal: undefined | PrismaClientSingleton
 }
 
-const prisma = globalThis.prisma ?? prismaClientSingleton()
+const prisma = globalThis.prismaGlobal ?? prismaClientSingleton()
 
 export default prisma
 
-if (process.env.NODE_ENV !== 'production') globalThis.prisma = prisma
+if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma

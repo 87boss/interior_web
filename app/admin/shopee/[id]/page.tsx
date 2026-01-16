@@ -3,8 +3,7 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 
 export default function EditShopeeProductPage({ params }: { params: Promise<{ id: string }> }) {
     const router = useRouter();
@@ -85,9 +84,18 @@ export default function EditShopeeProductPage({ params }: { params: Promise<{ id
 
         try {
             const filename = `shopee_drafts/${Date.now()}_${file.name.replace(/\s/g, "_")}`;
-            const storageRef = ref(storage, filename);
-            const snapshot = await uploadBytes(storageRef, file);
-            const url = await getDownloadURL(snapshot.ref);
+            
+            const { data, error } = await supabase.storage
+                .from('shopee_drafts')
+                .upload(filename, file);
+
+            if (error) throw error;
+
+            const { data: { publicUrl } } = supabase.storage
+                .from('shopee_drafts')
+                .getPublicUrl(filename);
+            
+            const url = publicUrl;
 
             setFormData((prev: any) => ({ ...prev, [field]: url }));
         } catch (error) {

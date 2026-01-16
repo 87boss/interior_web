@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { X } from 'lucide-react';
-import { storage } from '@/lib/firebase';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { supabase } from '@/lib/supabase';
 
 type Banner = {
   id: string;
@@ -59,13 +58,21 @@ export default function AdminBannersPage() {
       let imageUrl = editing.imageUrl;
 
       if (file) {
-        // Firebase Storage Upload
+        // Supabase Storage Upload
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-        const filename = `banners/${uniqueSuffix}-${file.name}`;
-        const storageRef = ref(storage, filename);
+        const filename = `banners/${uniqueSuffix}-${file.name.replace(/\s/g, '-')}`;
+        
+        const { data, error } = await supabase.storage
+          .from('banners')
+          .upload(filename, file);
 
-        await uploadBytes(storageRef, file);
-        imageUrl = await getDownloadURL(storageRef);
+        if (error) throw error;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('banners')
+          .getPublicUrl(filename);
+          
+        imageUrl = publicUrl;
       }
 
       const method = editing.id ? 'PUT' : 'POST';

@@ -128,10 +128,11 @@ export default function ProductCard({ product }: { product: any }) {
           <button
             onClick={(e) => {
               e.stopPropagation();
+              e.preventDefault(); // Prevent navigation
               addItem(product, quantity);
               alert('已加入購物車');
             }}
-            className="w-full border border-[#004d35] text-[#004d35] bg-[#004d35]/5 hover:bg-[#004d35]/10 text-xs py-1.5 rounded-sm flex items-center justify-center gap-1 font-bold transition-colors"
+            className="w-full border border-[#171717] text-white bg-[#171717] hover:bg-[#D4AF37] hover:border-[#D4AF37] text-xs py-1.5 rounded-sm flex items-center justify-center gap-1 font-bold transition-colors"
           >
             加入購物車
           </button>
